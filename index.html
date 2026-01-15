@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHY 101 CBT</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin:0; padding:0; }
+    .container { max-width:800px; margin:auto; background:white; padding:20px; margin-top:30px; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+    h1 { text-align:center; }
+    .question { margin-bottom:15px; padding:10px; border-bottom:1px solid #ddd; }
+    label { display:block; margin-bottom:5px; }
+    input[type="text"] { padding:8px; width:100%; margin-bottom:15px; }
+    button { padding:10px 20px; background:#28a745; color:white; border:none; border-radius:5px; cursor:pointer; }
+    button:hover { background:#218838; }
+    .result { margin-top:20px; padding:15px; background:#f8f9fa; border-radius:5px; }
+    .correct { color:green; }
+    .wrong { color:red; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>PHY 101 CBT</h1>
+
+<div id="nameDiv">
+    <p>Enter your name to start the exam:</p>
+    <input type="text" id="username" placeholder="Your Name">
+    <button onclick="startExam()">Start Exam</button>
+</div>
+
+<div id="examDiv" style="display:none;">
+    <form id="examForm"></form>
+    <button onclick="submitExam()">Submit Exam</button>
+</div>
+
+<div id="resultDiv" style="display:none;"></div>
+</div>
+
+<script>
+// ✅ 70 Example Questions (you can change the text & answers)
+const questions = [
+    { q:"Newton's 2nd Law formula?", options:["F=ma","F=mv","F=m/a","F=m+a"], answer:"F=ma" },
+    { q:"Gravitational constant G is?", options:["6.67×10^-11","9.8","1.6×10^-19","3×10^8"], answer:"6.67×10^-11" },
+    { q:"Unit of Force?", options:["N","kg","J","W"], answer:"N" },
+    { q:"Kinetic Energy formula?", options:["1/2 mv^2","mgh","F=ma","p=mv"], answer:"1/2 mv^2" },
+    { q:"Potential Energy formula near Earth?", options:["mgh","1/2 mv^2","F=ma","V=IR"], answer:"mgh" },
+    { q:"Acceleration formula?", options:["a=(v-u)/t","F=ma","v=u+at","p=mv"], answer:"a=(v-u)/t" },
+    { q:"Work formula?", options:["W=Fs","W=mg","W=1/2 mv^2","W=Pt"], answer:"W=Fs" },
+    { q:"Power formula?", options:["P=W/t","P=Fv","P=mv^2","P=mg"], answer:"P=W/t" },
+    { q:"Hooke's Law?", options:["F=kx","F=ma","F=mg","V=IR"], answer:"F=kx" },
+    { q:"Gravitational Force formula?", options:["F=Gm1m2/r^2","F=ma","F=mv","F=m+g"], answer:"F=Gm1m2/r^2" },
+];
+
+// Fill up to 70 with dummy repeats for demonstration
+while(questions.length < 70){
+    questions.push({...questions[questions.length % 10]});
+}
+
+function startExam(){
+    const name = document.getElementById("username").value.trim();
+    if(name === ""){ alert("Please enter your name"); return; }
+    document.getElementById("nameDiv").style.display="none";
+    document.getElementById("examDiv").style.display="block";
+    const form = document.getElementById("examForm");
+    form.innerHTML = "";
+    questions.forEach((q,i)=>{
+        const div = document.createElement("div");
+        div.className = "question";
+        div.innerHTML = `<p><strong>Q${i+1}:</strong> ${q.q}</p>` +
+            q.options.map(opt=>`<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label>`).join("");
+        form.appendChild(div);
+    });
+}
+
+function submitExam(){
+    const form = document.getElementById("examForm");
+    let score = 0;
+    const resultHTML = [];
+    questions.forEach((q,i)=>{
+        const selected = form[`q${i}`].value;
+        if(selected === q.answer){
+            score++;
+            resultHTML.push(`<p>Q${i+1}: <span class="correct">Correct</span></p>`);
+        }else{
+            resultHTML.push(`<p>Q${i+1}: <span class="wrong">Wrong</span> | Your Answer: ${selected || 'None'} | Correct Answer: ${q.answer}</p>`);
+        }
+    });
+    document.getElementById("examDiv").style.display="none";
+    document.getElementById("resultDiv").style.display="block";
+    document.getElementById("resultDiv").innerHTML = `<h2>${document.getElementById("username").value}, your score: ${score}/${questions.length}</h2>` + resultHTML.join("");
+}
+</script>
+
+</body>
+</html>
